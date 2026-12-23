@@ -22,7 +22,7 @@ function ScenarioSelector({ value, onChange }) {
     { id: 'ninja',    emoji: '🥷', title: 'Classic Ninja',         desc: 'Traditional Japanese ninja stage' },
   ]
   return (
-    <div style={{ display: 'flex', gap: 10 }}>
+    <div style={{ display: 'flex', gap: 8 }}>
       {opts.map(o => (
         <div
           key={o.id}
@@ -31,12 +31,13 @@ function ScenarioSelector({ value, onChange }) {
             ...styles.scenCard,
             borderColor: value === o.id ? 'rgba(245,168,0,0.40)' : 'rgba(245,244,240,0.09)',
             background:  value === o.id ? 'rgba(245,168,0,0.10)'  : '#121216',
-            boxShadow:   value === o.id ? '0 0 16px rgba(245,168,0,0.18)' : 'none',
           }}
         >
-          <div style={{ fontSize: 28, marginBottom: 6 }}>{o.emoji}</div>
-          <div style={{ fontSize: 12, fontWeight: 700, color: value === o.id ? '#F5A800' : '#A6A29A', marginBottom: 3 }}>{o.title}</div>
-          <div style={{ fontSize: 10, color: '#A6A29A', lineHeight: 1.4 }}>{o.desc}</div>
+          <div style={{ fontSize: 18, lineHeight: 1, flexShrink: 0 }}>{o.emoji}</div>
+          <div>
+            <div style={{ fontSize: 12, fontWeight: 700, color: value === o.id ? '#F5A800' : '#A6A29A', marginBottom: 1 }}>{o.title}</div>
+            <div style={{ fontSize: 10, color: '#A6A29A', lineHeight: 1.3 }}>{o.desc}</div>
+          </div>
         </div>
       ))}
     </div>
@@ -47,14 +48,14 @@ function ScenarioSelector({ value, onChange }) {
 function SafeModeToggle({ value, onChange }) {
   return (
     <div style={styles.safeModeBox}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <span style={{ fontSize: 18 }}>{value ? '🛡️' : '⚡'}</span>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span style={{ fontSize: 16 }}>{value ? '🛡️' : '⚡'}</span>
           <div>
-            <div style={{ fontSize: 12, fontWeight: 700, color: value ? '#4ade80' : '#F5A800', marginBottom: 2 }}>
+            <div style={{ fontSize: 12, fontWeight: 700, color: value ? '#4ade80' : '#F5A800', marginBottom: 1 }}>
               {value ? 'Safe Mode ON' : 'Standard Mode'}
             </div>
-            <div style={{ fontSize: 10, color: '#A6A29A', lineHeight: 1.5 }}>
+            <div style={{ fontSize: 10, color: '#A6A29A', lineHeight: 1.35 }}>
               {value
                 ? 'No character names in prompt — visual description only, extra wide camera'
                 : 'Cites character name + optional reference photo — more accurate, higher block risk'}
@@ -69,7 +70,7 @@ function SafeModeToggle({ value, onChange }) {
             width: 44, height: 24, borderRadius: 12, cursor: 'pointer',
             background: value ? 'rgba(74,222,128,0.3)' : 'rgba(245,168,0,0.20)',
             border: `1px solid ${value ? 'rgba(74,222,128,0.5)' : 'rgba(245,168,0,0.40)'}`,
-            position: 'relative', flexShrink: 0, transition: 'all 0.2s',
+            position: 'relative', flexShrink: 0, transition: 'background 0.2s, border-color 0.2s',
           }}
         >
           <div style={{
@@ -77,8 +78,7 @@ function SafeModeToggle({ value, onChange }) {
             background: value ? '#4ade80' : '#F5A800',
             position: 'absolute', top: 2,
             left: value ? 22 : 2,
-            transition: 'all 0.2s',
-            boxShadow: value ? '0 0 8px rgba(74,222,128,0.6)' : '0 0 8px rgba(245,168,0,0.55)',
+            transition: 'left 0.2s, background 0.2s',
           }} />
         </div>
       </div>
@@ -255,18 +255,11 @@ export default function App() {
   return (
     <div style={styles.app}>
 
-      {/* ── HERO ── */}
-      <div style={styles.hero}>
-        <div style={styles.heroInner}>
-          <div style={styles.heroTag}>PROMPT GENERATOR</div>
-          <h1 style={styles.heroTitle}>
-            Any character.<br />
-            <span style={styles.heroAccent}>A viral show.</span>
-          </h1>
-          <p style={styles.heroDesc}>
-            Type two character names, pick a scenario, and get a full prompt sequence — ready to use with your reference photos in ChatGPT Image and Seedance.
-          </p>
-        </div>
+      {/* ── INTRO ── */}
+      <div style={styles.intro}>
+        <p style={styles.introLine}>
+          Type two characters and pick a stage to generate ready-to-use image and video prompts.
+        </p>
       </div>
 
       {/* ── BUILDER ── */}
@@ -302,14 +295,10 @@ export default function App() {
         {/* REFERENCE TIP — only shown in standard mode */}
         {!safeMode && (
           <div style={styles.refTip}>
-            <div style={{ fontSize: 22 }}>📎</div>
-            <div>
-              <div style={{ fontSize: 12, fontWeight: 600, color: '#F5A800', marginBottom: 3 }}>
-                How reference photos work
-              </div>
-              <div style={{ fontSize: 11, color: '#A6A29A', lineHeight: 1.6 }}>
-                After generating, paste the image prompt directly into <strong style={{ color: '#F5A800' }}>ChatGPT Image</strong> and attach your two reference photos there — one per character, in order (A first, B second). The prompt already instructs the AI to use each photo as an identity reference.
-              </div>
+            <span style={{ fontSize: 13, flexShrink: 0 }}>📎</span>
+            <div style={{ fontSize: 11, color: '#A6A29A', lineHeight: 1.35 }}>
+              <strong style={{ color: '#F5A800' }}>How reference photos work:</strong>{' '}
+              paste the image prompt into ChatGPT Image and attach both photos — A first, then B.
             </div>
           </div>
         )}
@@ -317,14 +306,10 @@ export default function App() {
         {/* SAFE MODE TIP */}
         {safeMode && (
           <div style={{ ...styles.refTip, borderColor: 'rgba(74,222,128,0.2)', background: 'rgba(74,222,128,0.04)' }}>
-            <div style={{ fontSize: 22 }}>🛡️</div>
-            <div>
-              <div style={{ fontSize: 12, fontWeight: 600, color: '#4ade80', marginBottom: 3 }}>
-                Safe Mode active — no photos needed
-              </div>
-              <div style={{ fontSize: 11, color: '#A6A29A', lineHeight: 1.6 }}>
-                The prompt describes each character by visual elements only — no names, no reference photos required. Just paste the image prompt into <strong style={{ color: '#4ade80' }}>ChatGPT Image</strong> and generate directly.
-              </div>
+            <span style={{ fontSize: 13, flexShrink: 0 }}>🛡️</span>
+            <div style={{ fontSize: 11, color: '#A6A29A', lineHeight: 1.35 }}>
+              <strong style={{ color: '#4ade80' }}>Safe Mode:</strong>{' '}
+              no photos needed — paste the image prompt into ChatGPT Image and generate directly.
             </div>
           </div>
         )}
@@ -445,76 +430,70 @@ const styles = {
     minHeight: '100vh', background: '#09090B', color: '#F5F4F0',
     fontFamily: 'Inter, sans-serif', display: 'flex', flexDirection: 'column',
   },
-  hero: {
-    padding: '40px 24px 32px',
-    background: 'linear-gradient(180deg, #0D0D10 0%, #09090B 100%)',
+  intro: {
+    padding: '8px 20px 6px',
+    background: '#0D0D10',
     borderBottom: '1px solid rgba(245,244,240,0.09)',
   },
-  heroInner:  { maxWidth: 680, margin: '0 auto', textAlign: 'center' },
-  heroTag: {
-    fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: '0.55rem',
-    letterSpacing: '0.3em', color: '#A6A29A', marginBottom: 14,
+  introLine: {
+    maxWidth: 780, margin: '0 auto', textAlign: 'center',
+    fontSize: 12, color: '#A6A29A', lineHeight: 1.35,
   },
-  heroTitle: {
-    fontFamily: "'Space Grotesk', Inter, sans-serif", fontSize: 'clamp(24px, 5vw, 40px)',
-    fontWeight: 700, lineHeight: 1.2, color: '#F5F4F0', marginBottom: 14,
-  },
-  heroAccent: {
-    color: '#F5A800',
-  },
-  heroDesc: { fontSize: 14, color: '#A6A29A', lineHeight: 1.7, maxWidth: 480, margin: '0 auto' },
   builder: {
-    maxWidth: 780, margin: '0 auto', padding: '32px 24px 60px',
-    display: 'flex', flexDirection: 'column', gap: 28, width: '100%',
+    maxWidth: 780, margin: '0 auto', padding: '10px 20px 16px',
+    display: 'flex', flexDirection: 'column', gap: 10, width: '100%',
   },
-  section:      { display: 'flex', flexDirection: 'column', gap: 12 },
+  section:      { display: 'flex', flexDirection: 'column', gap: 6 },
   sectionLabel: {
     fontFamily: "'Space Grotesk', Inter, sans-serif", fontSize: '0.6rem', fontWeight: 700,
     letterSpacing: '0.25em', textTransform: 'uppercase', color: '#A6A29A',
     display: 'flex', alignItems: 'center', gap: 8,
   },
   charGrid: {
-    display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 14,
+    display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 10,
   },
   cardLabel: {
-    fontSize: 11, fontWeight: 600, color: '#A6A29A', marginBottom: 6, letterSpacing: '0.05em',
+    fontSize: 11, fontWeight: 600, color: '#A6A29A', marginBottom: 4, letterSpacing: '0.05em',
   },
   input: {
-    width: '100%', padding: '11px 14px', background: '#121216',
+    width: '100%', padding: '8px 12px', background: '#121216',
     border: '1px solid rgba(245,244,240,0.09)', borderRadius: 8,
     color: '#F5F4F0', fontSize: 13, outline: 'none',
     fontFamily: 'Inter, sans-serif', transition: 'border-color 0.15s', boxSizing: 'border-box',
   },
   scenCard: {
-    flex: 1, padding: '16px 14px', borderRadius: 10, border: '1px solid',
-    cursor: 'pointer', textAlign: 'center', transition: 'all 0.18s',
+    flex: 1, padding: '8px 10px', borderRadius: 8, border: '1px solid',
+    cursor: 'pointer', textAlign: 'left', display: 'flex', alignItems: 'center', gap: 8,
+    transition: 'border-color 0.15s, background 0.15s',
   },
   safeModeBox: {
-    padding: '16px', borderRadius: 10, background: '#121216',
-    border: '1px solid rgba(245,244,240,0.09)', display: 'flex', flexDirection: 'column', gap: 12,
+    padding: '8px 10px', borderRadius: 8, background: '#121216',
+    border: '1px solid rgba(245,244,240,0.09)', display: 'flex', flexDirection: 'column', gap: 6,
   },
-  safeModeDetail: { display: 'flex', flexDirection: 'column', gap: 5 },
+  safeModeDetail: {
+    display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: 4,
+  },
   safeModeTagGreen: {
-    fontSize: 10, color: '#4ade80', padding: '4px 8px', borderRadius: 5,
+    fontSize: 10, color: '#4ade80', padding: '3px 6px', borderRadius: 5, lineHeight: 1.3,
     border: '1px solid rgba(74,222,128,0.2)', background: 'rgba(74,222,128,0.05)',
   },
   safeModeTagAmber: {
-    fontSize: 10, color: '#A6A29A', padding: '4px 8px', borderRadius: 5,
+    fontSize: 10, color: '#A6A29A', padding: '3px 6px', borderRadius: 5, lineHeight: 1.3,
     border: '1px solid rgba(245,244,240,0.09)', background: 'rgba(245,168,0,0.04)',
   },
   refTip: {
-    display: 'flex', gap: 14, alignItems: 'flex-start', padding: '14px 16px',
-    borderRadius: 10, background: 'rgba(245,168,0,0.05)', border: '1px solid rgba(245,168,0,0.20)',
+    display: 'flex', gap: 8, alignItems: 'center', padding: '6px 10px',
+    borderRadius: 8, background: 'rgba(245,168,0,0.05)', border: '1px solid rgba(245,168,0,0.20)',
   },
   generateBtn: {
-    width: '100%', padding: '16px',
-    background: 'linear-gradient(135deg, #FFC233, #F5A800)',
+    width: '100%', padding: '11px 16px',
+    background: '#F5A800',
     border: 'none', borderRadius: 10, color: '#09090B', fontSize: 15, fontWeight: 700,
     fontFamily: "'Space Grotesk', Inter, sans-serif", letterSpacing: '0.05em',
-    boxShadow: '0 10px 34px rgba(245,168,0,0.28)', transition: 'all 0.2s',
+    transition: 'opacity 0.15s',
     display: 'flex', alignItems: 'center', justifyContent: 'center',
   },
-  validationHint: { fontSize: 11, color: '#A6A29A', textAlign: 'center', marginTop: -16 },
+  validationHint: { fontSize: 11, color: '#A6A29A', textAlign: 'center', marginTop: -4 },
   spinner: {
     width: 16, height: 16, border: '2px solid rgba(9,9,11,0.25)',
     borderTop: '2px solid #09090B', borderRadius: '50%',
@@ -542,7 +521,7 @@ const styles = {
   },
   copyBtn: {
     padding: '5px 12px', borderRadius: 6, border: '1px solid',
-    cursor: 'pointer', fontSize: 10, fontWeight: 600, transition: 'all 0.15s',
+    cursor: 'pointer', fontSize: 10, fontWeight: 600, transition: 'background 0.15s, color 0.15s, border-color 0.15s',
   },
   copyAllBtn: {
     padding: '6px 14px', borderRadius: 6, background: 'rgba(245,168,0,0.10)',
@@ -566,12 +545,12 @@ const styles = {
   workflowStep:  { display: 'flex', gap: 12, alignItems: 'flex-start' },
   workflowNum: {
     width: 24, height: 24, borderRadius: '50%', flexShrink: 0,
-    background: 'linear-gradient(135deg, #FFC233, #F5A800)',
+    background: '#F5A800',
     display: 'flex', alignItems: 'center', justifyContent: 'center',
     fontSize: 11, fontWeight: 700, color: '#09090B',
   },
   footer: {
-    padding: '13px 20px', borderTop: '1px solid rgba(245,244,240,0.09)',
+    padding: '8px 20px', borderTop: '1px solid rgba(245,244,240,0.09)',
     textAlign: 'center', fontSize: 10, color: '#A6A29A', background: '#121216',
     display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, marginTop: 'auto',
   },
@@ -589,7 +568,7 @@ document.documentElement.style.background = '#09090B'
 document.body.style.background = '#09090B'
 document.body.style.margin = '0'
 document.body.style.padding = '0'
-document.body.style.overflowX = 'hidden'
+document.body.style.overflowX = 'clip'
 
 const root = document.getElementById('root')
 if (root) {

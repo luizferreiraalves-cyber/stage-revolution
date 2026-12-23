@@ -30,6 +30,11 @@ body,
   box-sizing: border-box;
 }
 
+html,
+body {
+  overflow-x: clip;
+}
+
 ::selection {
   background: var(--amber);
   color: #09090B;

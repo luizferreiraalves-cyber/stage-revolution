@@ -1,12 +1,45 @@
+:root {
+  --bg: #09090B;
+  --bg-2: #0D0D10;
+  --card: #121216;
+  --amber: #F5A800;
+  --amber-deep: #E08E00;
+  --amber-bright: #FFC233;
+  --amber-warm: #F5C451;
+  --text: #F5F4F0;
+  --muted: #A6A29A;
+  --line: rgba(245, 244, 240, 0.09);
+  --line-strong: rgba(245, 168, 0, 0.40);
+  --display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
 html,
 body,
 #root {
   margin: 0;
   padding: 0;
   min-height: 100vh;
-  background: #000;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--body);
 }
 
 * {
   box-sizing: border-box;
+}
+
+::selection {
+  background: var(--amber);
+  color: #09090B;
+}
+
+input::placeholder {
+  color: var(--muted);
+  opacity: 0.75;
+}
+
+input:focus {
+  border-color: var(--line-strong) !important;
 }

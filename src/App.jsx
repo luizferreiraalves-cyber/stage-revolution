@@ -1,12 +1,14 @@
 import React, { useState, useRef } from 'react'
 
+const isEmbedded = typeof window !== 'undefined' && window.self !== window.top
+
 // ─── CHARACTER CARD ──────────────────────────────────────────────────────────
 function CharacterCard({ label, value, onChange }) {
   return (
     <div>
-      <div style={styles.cardLabel}>{label}</div>
+      <div className="sr-card-label">{label}</div>
       <input
-        style={styles.input}
+        className="sr-input"
         placeholder="Character name..."
         value={value}
         onChange={e => onChange(e.target.value)}
@@ -18,26 +20,19 @@ function CharacterCard({ label, value, onChange }) {
 // ─── SCENARIO SELECTOR ───────────────────────────────────────────────────────
 function ScenarioSelector({ value, onChange }) {
   const opts = [
-    { id: 'universe', emoji: '🎭', title: "Character's Universe", desc: "Stage fuses both characters' worlds" },
-    { id: 'ninja',    emoji: '🥷', title: 'Classic Ninja',         desc: 'Traditional Japanese ninja stage' },
+    { id: 'universe', title: "Character's Universe", desc: "Stage fuses both characters' worlds" },
+    { id: 'ninja',    title: 'Classic Ninja',         desc: 'Traditional Japanese ninja stage' },
   ]
   return (
-    <div style={{ display: 'flex', gap: 8 }}>
+    <div className="sr-scenario-grid">
       {opts.map(o => (
         <div
           key={o.id}
+          className={`sr-scen-card${value === o.id ? ' is-active' : ''}`}
           onClick={() => onChange(o.id)}
-          style={{
-            ...styles.scenCard,
-            borderColor: value === o.id ? 'rgba(245,168,0,0.40)' : 'rgba(245,244,240,0.09)',
-            background:  value === o.id ? 'rgba(245,168,0,0.10)'  : '#121216',
-          }}
         >
-          <div style={{ fontSize: 18, lineHeight: 1, flexShrink: 0 }}>{o.emoji}</div>
-          <div>
-            <div style={{ fontSize: 12, fontWeight: 700, color: value === o.id ? '#F5A800' : '#A6A29A', marginBottom: 1 }}>{o.title}</div>
-            <div style={{ fontSize: 10, color: '#A6A29A', lineHeight: 1.3 }}>{o.desc}</div>
-          </div>
+          <div className="sr-scen-title">{o.title}</div>
+          <div className="sr-scen-desc">{o.desc}</div>
         </div>
       ))}
     </div>
@@ -46,60 +41,48 @@ function ScenarioSelector({ value, onChange }) {
 
 // ─── SAFE MODE TOGGLE ────────────────────────────────────────────────────────
 function SafeModeToggle({ value, onChange }) {
+  const bullets = value
+    ? [
+        'Character name never mentioned in the prompt',
+        'Described only by iconic visual elements',
+        'No reference photo needed',
+        'Extra wide camera — performers appear small',
+      ]
+    : [
+        'Character name cited directly in prompt',
+        'Reference photo optional for likeness',
+        'Standard audience distance camera',
+        'Higher fidelity — may trigger filters',
+      ]
+
   return (
-    <div style={styles.safeModeBox}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{ fontSize: 16 }}>{value ? '🛡️' : '⚡'}</span>
-          <div>
-            <div style={{ fontSize: 12, fontWeight: 700, color: value ? '#4ade80' : '#F5A800', marginBottom: 1 }}>
-              {value ? 'Safe Mode ON' : 'Standard Mode'}
-            </div>
-            <div style={{ fontSize: 10, color: '#A6A29A', lineHeight: 1.35 }}>
-              {value
-                ? 'No character names in prompt — visual description only, extra wide camera'
-                : 'Cites character name + optional reference photo — more accurate, higher block risk'}
-            </div>
-          </div>
+    <div className="sr-filter-card">
+      <div className="sr-filter-head">
+        <div className="sr-filter-copy">
+          <span className={`sr-filter-mode${value ? ' is-safe' : ''}`}>
+            {value ? 'Safe Mode ON' : 'Standard Mode'}
+          </span>
+          <span className="sr-filter-hint">
+            {value
+              ? 'No character names — visual description only'
+              : 'Cites character name + optional reference photo'}
+          </span>
         </div>
 
-        {/* Toggle switch */}
         <div
+          className={`sr-toggle${value ? ' is-safe' : ''}`}
           onClick={() => onChange(!value)}
-          style={{
-            width: 44, height: 24, borderRadius: 12, cursor: 'pointer',
-            background: value ? 'rgba(74,222,128,0.3)' : 'rgba(245,168,0,0.20)',
-            border: `1px solid ${value ? 'rgba(74,222,128,0.5)' : 'rgba(245,168,0,0.40)'}`,
-            position: 'relative', flexShrink: 0, transition: 'background 0.2s, border-color 0.2s',
-          }}
         >
-          <div style={{
-            width: 18, height: 18, borderRadius: '50%',
-            background: value ? '#4ade80' : '#F5A800',
-            position: 'absolute', top: 2,
-            left: value ? 22 : 2,
-            transition: 'left 0.2s, background 0.2s',
-          }} />
+          <div className="sr-toggle-knob" />
         </div>
       </div>
 
-      {/* Mode details */}
-      <div style={styles.safeModeDetail}>
-        {value ? (
-          <>
-            <div style={styles.safeModeTagGreen}>✓ Character name never mentioned in the prompt</div>
-            <div style={styles.safeModeTagGreen}>✓ Described only by iconic visual elements (colors, silhouette, accessories)</div>
-            <div style={styles.safeModeTagGreen}>✓ No reference photo needed — appearance inferred automatically</div>
-            <div style={styles.safeModeTagGreen}>✓ Extra wide camera — performers appear small, no facial details visible</div>
-          </>
-        ) : (
-          <>
-            <div style={styles.safeModeTagAmber}>⚡ Character name cited directly in the prompt</div>
-            <div style={styles.safeModeTagAmber}>⚡ Reference photo optional — attach for better likeness</div>
-            <div style={styles.safeModeTagAmber}>⚡ Standard audience distance camera</div>
-            <div style={styles.safeModeTagAmber}>⚡ Higher fidelity — may trigger content filters</div>
-          </>
-        )}
+      <div className="sr-filter-grid">
+        {bullets.map(item => (
+          <div key={item} className={`sr-filter-item${value ? ' is-safe' : ''}`}>
+            {item}
+          </div>
+        ))}
       </div>
     </div>
   )
@@ -118,35 +101,27 @@ function PromptBlock({ label, content, type }) {
   }
 
   return (
-    <div style={{ ...styles.promptBlock, borderLeftColor: isImage ? '#F5A800' : '#F5C451' }}>
-      <div style={styles.promptBlockHeader}>
-        <span style={{
-          fontSize: 11, fontFamily: "'Space Grotesk', Inter, sans-serif", fontWeight: 700,
-          color: isImage ? '#F5A800' : '#F5C451', letterSpacing: '0.1em',
-        }}>
+    <div className={`sr-prompt-block${isImage ? '' : ' is-video'}`}>
+      <div className="sr-prompt-head">
+        <span className="sr-prompt-label">
           {isImage ? '🖼' : '🎬'} {label}
         </span>
-        <button onClick={copy} style={{
-          ...styles.copyBtn,
-          background:  copied ? 'rgba(34,197,94,0.2)'  : 'rgba(245,168,0,0.10)',
-          color:       copied ? '#4ade80'               : '#F5A800',
-          borderColor: copied ? 'rgba(34,197,94,0.4)'  : 'rgba(245,168,0,0.40)',
-        }}>
+        <button onClick={copy} className={`sr-copy-btn${copied ? ' is-copied' : ''}`}>
           {copied ? '✓ Copied' : '📋 Copy'}
         </button>
       </div>
 
-      <div style={styles.promptText}>{content}</div>
+      <div className="sr-prompt-text">{content}</div>
 
       {isImage ? (
-        <div style={styles.imageTip}>
+        <div className="sr-image-tip">
           <span style={{ fontSize: 16 }}>💡</span>
           <span>
             Paste into <strong style={{ color: '#F5A800' }}>ChatGPT Image</strong>, then attach your two reference photos directly in the chat — one for each character.
           </span>
         </div>
       ) : (
-        <div style={{ ...styles.imageTip, borderColor: 'rgba(245,196,81,0.20)', background: 'rgba(245,196,81,0.04)' }}>
+        <div className="sr-image-tip is-video">
           <span style={{ fontSize: 16 }}>🎬</span>
           <span>
             Use in <strong style={{ color: '#F5C451' }}>Seedance</strong> or{' '}
@@ -253,64 +228,57 @@ export default function App() {
   }
 
   return (
-    <div style={styles.app}>
+    <div className={`sr-app${isEmbedded ? ' is-embedded' : ''}`}>
 
-      {/* ── INTRO ── */}
-      <div style={styles.intro}>
-        <p style={styles.introLine}>
-          Type two characters and pick a stage to generate ready-to-use image and video prompts.
-        </p>
-      </div>
+      {!isEmbedded && (
+        <header className="sr-header">
+          <div className="sr-badge">STAGE REVOLUTION</div>
+          <h1 className="sr-title">
+            Teatro Anime <span>Prompt Generator</span>
+          </h1>
+          <p className="sr-subtitle">
+            Choose two characters, pick a stage, and get ready-to-use prompts for AI image and video.
+          </p>
+        </header>
+      )}
 
       {/* ── BUILDER ── */}
-      <div style={styles.builder}>
+      <div className="sr-builder">
 
         {/* 01 CHARACTERS */}
-        <section style={styles.section}>
-          <div style={styles.sectionLabel}>
-            <span style={{ color: '#F5A800' }}>01</span> CHARACTERS
-          </div>
-          <div style={styles.charGrid}>
+        <section className="sr-section">
+          <div className="sr-section-label">01 CHARACTERS</div>
+          <div className="sr-char-grid">
             <CharacterCard label="Character A (left)"  value={charA} onChange={setCharA} />
             <CharacterCard label="Character B (right)" value={charB} onChange={setCharB} />
           </div>
         </section>
 
         {/* 02 SCENARIO */}
-        <section style={styles.section}>
-          <div style={styles.sectionLabel}>
-            <span style={{ color: '#F5A800' }}>02</span> SCENARIO
-          </div>
+        <section className="sr-section">
+          <div className="sr-section-label">02 SCENARIO</div>
           <ScenarioSelector value={scenario} onChange={setScenario} />
         </section>
 
         {/* 03 FILTER MODE */}
-        <section style={styles.section}>
-          <div style={styles.sectionLabel}>
-            <span style={{ color: '#F5A800' }}>03</span> FILTER MODE
-          </div>
+        <section className="sr-section">
+          <div className="sr-section-label">03 FILTER MODE</div>
           <SafeModeToggle value={safeMode} onChange={setSafeMode} />
         </section>
 
         {/* REFERENCE TIP — only shown in standard mode */}
         {!safeMode && (
-          <div style={styles.refTip}>
-            <span style={{ fontSize: 13, flexShrink: 0 }}>📎</span>
-            <div style={{ fontSize: 11, color: '#A6A29A', lineHeight: 1.35 }}>
-              <strong style={{ color: '#F5A800' }}>How reference photos work:</strong>{' '}
-              paste the image prompt into ChatGPT Image and attach both photos — A first, then B.
-            </div>
+          <div className="sr-ref-tip">
+            <strong>Reference photos:</strong>{' '}
+            paste the prompt into ChatGPT Image and attach both character photos (A first, B second).
           </div>
         )}
 
         {/* SAFE MODE TIP */}
         {safeMode && (
-          <div style={{ ...styles.refTip, borderColor: 'rgba(74,222,128,0.2)', background: 'rgba(74,222,128,0.04)' }}>
-            <span style={{ fontSize: 13, flexShrink: 0 }}>🛡️</span>
-            <div style={{ fontSize: 11, color: '#A6A29A', lineHeight: 1.35 }}>
-              <strong style={{ color: '#4ade80' }}>Safe Mode:</strong>{' '}
-              no photos needed — paste the image prompt into ChatGPT Image and generate directly.
-            </div>
+          <div className="sr-ref-tip is-safe">
+            <strong>Safe Mode:</strong>{' '}
+            no photos needed — paste the image prompt into ChatGPT Image and generate directly.
           </div>
         )}
 
@@ -318,51 +286,43 @@ export default function App() {
         <button
           onClick={generate}
           disabled={loading || !canGenerate}
-          style={{
-            ...styles.generateBtn,
-            opacity: loading || !canGenerate ? 0.5 : 1,
-            cursor:  loading || !canGenerate ? 'not-allowed' : 'pointer',
-          }}
+          className="sr-generate"
         >
           {loading ? (
             <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <span style={styles.spinner} />
+              <span className="sr-spinner" />
               Generating prompts...
             </span>
-          ) : '🎬 Generate Prompts'}
+          ) : 'Generate Prompts'}
         </button>
 
         {!canGenerate && !loading && (
-          <div style={styles.validationHint}>⚠ Both character names are required</div>
+          <div className="sr-validation">⚠ Both character names are required</div>
         )}
 
         {error && (
-          <div style={styles.errorBox}>⚠️ {error}</div>
+          <div className="sr-error">⚠️ {error}</div>
         )}
 
         {/* RESULTS */}
         {result && result.length > 0 && (
-          <div ref={resultRef} style={styles.resultSection}>
-            <div style={styles.resultHeader}>
-              <div style={styles.sectionLabel}>
-                <span style={{ color: '#F5A800' }}>✓</span> PROMPTS GENERATED
+          <div ref={resultRef} className="sr-results">
+            <div className="sr-result-header">
+              <div className="sr-section-label" style={{ marginBottom: 0 }}>
+                ✓ PROMPTS GENERATED
                 {safeMode && (
-                  <span style={{
-                    fontSize: 9, background: 'rgba(74,222,128,0.15)',
-                    border: '1px solid rgba(74,222,128,0.3)', color: '#4ade80',
-                    borderRadius: 4, padding: '2px 6px', marginLeft: 6,
-                  }}>🛡️ SAFE MODE</span>
+                  <span className="sr-safe-pill">🛡️ SAFE MODE</span>
                 )}
               </div>
               <button
                 onClick={() => navigator.clipboard.writeText(rawText)}
-                style={styles.copyAllBtn}
+                className="sr-copy-all"
               >
                 📋 Copy all
               </button>
             </div>
 
-            <div style={styles.promptsGrid}>
+            <div className="sr-prompts">
               {result.map((block, i) => (
                 <PromptBlock
                   key={i}
@@ -374,9 +334,9 @@ export default function App() {
             </div>
 
             {/* WORKFLOW */}
-            <div style={styles.workflowBox}>
-              <div style={styles.workflowTitle}>📋 WORKFLOW</div>
-              <div style={styles.workflowSteps}>
+            <div className="sr-workflow">
+              <div className="sr-workflow-title">📋 WORKFLOW</div>
+              <div className="sr-workflow-steps">
                 {[
                   {
                     n: '1', t: 'Copy the image prompt',
@@ -397,11 +357,11 @@ export default function App() {
                     d: '4 videos × ~8 seconds = complete viral sequence',
                   },
                 ].map(s => (
-                  <div key={s.n} style={styles.workflowStep}>
-                    <div style={styles.workflowNum}>{s.n}</div>
+                  <div key={s.n} className="sr-workflow-step">
+                    <div className="sr-workflow-num">{s.n}</div>
                     <div>
-                      <div style={{ fontSize: 12, fontWeight: 600, color: '#F5F4F0' }}>{s.t}</div>
-                      <div style={{ fontSize: 11, color: '#A6A29A', marginTop: 2 }}>{s.d}</div>
+                      <strong>{s.t}</strong>
+                      <span>{s.d}</span>
                     </div>
                   </div>
                 ))}
@@ -410,168 +370,6 @@ export default function App() {
           </div>
         )}
       </div>
-
-      {/* ── FOOTER ── */}
-      <footer style={styles.footer}>
-        <span>© 2026</span>
-        <span style={{ color: 'rgba(245,244,240,0.18)' }}>•</span>
-        <span style={{
-          fontFamily: "'Space Grotesk', Inter, sans-serif", fontSize: '0.6rem', fontWeight: 700,
-          letterSpacing: '0.16em', color: '#F5A800',
-        }}>STAGE REVOLUTION</span>
-      </footer>
     </div>
   )
-}
-
-// ─── STYLES ──────────────────────────────────────────────────────────────────
-const styles = {
-  app: {
-    minHeight: '100vh', background: '#09090B', color: '#F5F4F0',
-    fontFamily: 'Inter, sans-serif', display: 'flex', flexDirection: 'column',
-  },
-  intro: {
-    padding: '8px 20px 6px',
-    background: '#0D0D10',
-    borderBottom: '1px solid rgba(245,244,240,0.09)',
-  },
-  introLine: {
-    maxWidth: 780, margin: '0 auto', textAlign: 'center',
-    fontSize: 12, color: '#A6A29A', lineHeight: 1.35,
-  },
-  builder: {
-    maxWidth: 780, margin: '0 auto', padding: '10px 20px 16px',
-    display: 'flex', flexDirection: 'column', gap: 10, width: '100%',
-  },
-  section:      { display: 'flex', flexDirection: 'column', gap: 6 },
-  sectionLabel: {
-    fontFamily: "'Space Grotesk', Inter, sans-serif", fontSize: '0.6rem', fontWeight: 700,
-    letterSpacing: '0.25em', textTransform: 'uppercase', color: '#A6A29A',
-    display: 'flex', alignItems: 'center', gap: 8,
-  },
-  charGrid: {
-    display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 10,
-  },
-  cardLabel: {
-    fontSize: 11, fontWeight: 600, color: '#A6A29A', marginBottom: 4, letterSpacing: '0.05em',
-  },
-  input: {
-    width: '100%', padding: '8px 12px', background: '#121216',
-    border: '1px solid rgba(245,244,240,0.09)', borderRadius: 8,
-    color: '#F5F4F0', fontSize: 13, outline: 'none',
-    fontFamily: 'Inter, sans-serif', transition: 'border-color 0.15s', boxSizing: 'border-box',
-  },
-  scenCard: {
-    flex: 1, padding: '8px 10px', borderRadius: 8, border: '1px solid',
-    cursor: 'pointer', textAlign: 'left', display: 'flex', alignItems: 'center', gap: 8,
-    transition: 'border-color 0.15s, background 0.15s',
-  },
-  safeModeBox: {
-    padding: '8px 10px', borderRadius: 8, background: '#121216',
-    border: '1px solid rgba(245,244,240,0.09)', display: 'flex', flexDirection: 'column', gap: 6,
-  },
-  safeModeDetail: {
-    display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: 4,
-  },
-  safeModeTagGreen: {
-    fontSize: 10, color: '#4ade80', padding: '3px 6px', borderRadius: 5, lineHeight: 1.3,
-    border: '1px solid rgba(74,222,128,0.2)', background: 'rgba(74,222,128,0.05)',
-  },
-  safeModeTagAmber: {
-    fontSize: 10, color: '#A6A29A', padding: '3px 6px', borderRadius: 5, lineHeight: 1.3,
-    border: '1px solid rgba(245,244,240,0.09)', background: 'rgba(245,168,0,0.04)',
-  },
-  refTip: {
-    display: 'flex', gap: 8, alignItems: 'center', padding: '6px 10px',
-    borderRadius: 8, background: 'rgba(245,168,0,0.05)', border: '1px solid rgba(245,168,0,0.20)',
-  },
-  generateBtn: {
-    width: '100%', padding: '11px 16px',
-    background: '#F5A800',
-    border: 'none', borderRadius: 10, color: '#09090B', fontSize: 15, fontWeight: 700,
-    fontFamily: "'Space Grotesk', Inter, sans-serif", letterSpacing: '0.05em',
-    transition: 'opacity 0.15s',
-    display: 'flex', alignItems: 'center', justifyContent: 'center',
-  },
-  validationHint: { fontSize: 11, color: '#A6A29A', textAlign: 'center', marginTop: -4 },
-  spinner: {
-    width: 16, height: 16, border: '2px solid rgba(9,9,11,0.25)',
-    borderTop: '2px solid #09090B', borderRadius: '50%',
-    animation: 'spin 0.8s linear infinite', display: 'inline-block',
-  },
-  errorBox: {
-    padding: '12px 16px', borderRadius: 8,
-    background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)',
-    color: '#f87171', fontSize: 12,
-  },
-  resultSection: { display: 'flex', flexDirection: 'column', gap: 16 },
-  resultHeader:  { display: 'flex', alignItems: 'center', justifyContent: 'space-between' },
-  promptsGrid:   { display: 'flex', flexDirection: 'column', gap: 12 },
-  promptBlock: {
-    background: '#121216', border: '1px solid rgba(245,244,240,0.09)',
-    borderLeft: '3px solid', borderRadius: 10, padding: 16,
-    display: 'flex', flexDirection: 'column', gap: 10,
-  },
-  promptBlockHeader: { display: 'flex', alignItems: 'center', justifyContent: 'space-between' },
-  promptText: {
-    fontSize: 12, lineHeight: 1.8, color: '#A6A29A', whiteSpace: 'pre-wrap',
-    fontFamily: "'JetBrains Mono', ui-monospace, monospace",
-    background: '#0D0D10', padding: '12px 14px', borderRadius: 7,
-    border: '1px solid rgba(245,244,240,0.09)',
-  },
-  copyBtn: {
-    padding: '5px 12px', borderRadius: 6, border: '1px solid',
-    cursor: 'pointer', fontSize: 10, fontWeight: 600, transition: 'background 0.15s, color 0.15s, border-color 0.15s',
-  },
-  copyAllBtn: {
-    padding: '6px 14px', borderRadius: 6, background: 'rgba(245,168,0,0.10)',
-    border: '1px solid rgba(245,168,0,0.40)', color: '#F5A800',
-    fontSize: 11, fontWeight: 600, cursor: 'pointer',
-  },
-  imageTip: {
-    display: 'flex', gap: 8, alignItems: 'flex-start', padding: '8px 12px', borderRadius: 7,
-    background: 'rgba(245,168,0,0.05)', border: '1px solid rgba(245,168,0,0.18)',
-    fontSize: 11, color: '#A6A29A', lineHeight: 1.5,
-  },
-  workflowBox: {
-    padding: '20px', borderRadius: 10, background: '#0D0D10',
-    border: '1px solid rgba(245,244,240,0.09)',
-  },
-  workflowTitle: {
-    fontFamily: "'Space Grotesk', Inter, sans-serif", fontSize: '0.65rem', fontWeight: 700,
-    letterSpacing: '0.2em', color: '#A6A29A', marginBottom: 16,
-  },
-  workflowSteps: { display: 'flex', flexDirection: 'column', gap: 12 },
-  workflowStep:  { display: 'flex', gap: 12, alignItems: 'flex-start' },
-  workflowNum: {
-    width: 24, height: 24, borderRadius: '50%', flexShrink: 0,
-    background: '#F5A800',
-    display: 'flex', alignItems: 'center', justifyContent: 'center',
-    fontSize: 11, fontWeight: 700, color: '#09090B',
-  },
-  footer: {
-    padding: '8px 20px', borderTop: '1px solid rgba(245,244,240,0.09)',
-    textAlign: 'center', fontSize: 10, color: '#A6A29A', background: '#121216',
-    display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, marginTop: 'auto',
-  },
-}
-
-// ─── GLOBAL STYLES ───────────────────────────────────────────────────────────
-const styleEl = document.createElement('style')
-styleEl.textContent = `
-  @keyframes spin { to { transform: rotate(360deg); } }
-  html, body { scrollbar-width: none; -ms-overflow-style: none; }
-  html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }
-`
-document.head.appendChild(styleEl)
-document.documentElement.style.background = '#09090B'
-document.body.style.background = '#09090B'
-document.body.style.margin = '0'
-document.body.style.padding = '0'
-document.body.style.overflowX = 'clip'
-
-const root = document.getElementById('root')
-if (root) {
-  root.style.background = '#09090B'
-  root.style.minHeight = '100vh'
 }

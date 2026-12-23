@@ -31,7 +31,6 @@ function ScenarioSelector({ value, onChange }) {
             ...styles.scenCard,
             borderColor: value === o.id ? 'rgba(245,168,0,0.40)' : 'rgba(245,244,240,0.09)',
             background:  value === o.id ? 'rgba(245,168,0,0.10)'  : '#121216',
-            boxShadow:   value === o.id ? '0 0 16px rgba(245,168,0,0.18)' : 'none',
           }}
         >
           <div style={{ fontSize: 28, marginBottom: 6 }}>{o.emoji}</div>
@@ -69,7 +68,7 @@ function SafeModeToggle({ value, onChange }) {
             width: 44, height: 24, borderRadius: 12, cursor: 'pointer',
             background: value ? 'rgba(74,222,128,0.3)' : 'rgba(245,168,0,0.20)',
             border: `1px solid ${value ? 'rgba(74,222,128,0.5)' : 'rgba(245,168,0,0.40)'}`,
-            position: 'relative', flexShrink: 0, transition: 'all 0.2s',
+            position: 'relative', flexShrink: 0, transition: 'background 0.2s, border-color 0.2s',
           }}
         >
           <div style={{
@@ -77,8 +76,7 @@ function SafeModeToggle({ value, onChange }) {
             background: value ? '#4ade80' : '#F5A800',
             position: 'absolute', top: 2,
             left: value ? 22 : 2,
-            transition: 'all 0.2s',
-            boxShadow: value ? '0 0 8px rgba(74,222,128,0.6)' : '0 0 8px rgba(245,168,0,0.55)',
+            transition: 'left 0.2s, background 0.2s',
           }} />
         </div>
       </div>
@@ -258,13 +256,9 @@ export default function App() {
       {/* ── HERO ── */}
       <div style={styles.hero}>
         <div style={styles.heroInner}>
-          <div style={styles.heroTag}>PROMPT GENERATOR</div>
-          <h1 style={styles.heroTitle}>
-            Any character.<br />
-            <span style={styles.heroAccent}>A viral show.</span>
-          </h1>
+          <h1 style={styles.heroTitle}>Stage Revolution</h1>
           <p style={styles.heroDesc}>
-            Type two character names, pick a scenario, and get a full prompt sequence — ready to use with your reference photos in ChatGPT Image and Seedance.
+            Type two characters and pick a stage to generate ready-to-use image and video prompts.
           </p>
         </div>
       </div>
@@ -302,13 +296,13 @@ export default function App() {
         {/* REFERENCE TIP — only shown in standard mode */}
         {!safeMode && (
           <div style={styles.refTip}>
-            <div style={{ fontSize: 22 }}>📎</div>
+            <div style={{ fontSize: 18 }}>📎</div>
             <div>
-              <div style={{ fontSize: 12, fontWeight: 600, color: '#F5A800', marginBottom: 3 }}>
+              <div style={{ fontSize: 12, fontWeight: 600, color: '#F5A800', marginBottom: 2 }}>
                 How reference photos work
               </div>
-              <div style={{ fontSize: 11, color: '#A6A29A', lineHeight: 1.6 }}>
-                After generating, paste the image prompt directly into <strong style={{ color: '#F5A800' }}>ChatGPT Image</strong> and attach your two reference photos there — one per character, in order (A first, B second). The prompt already instructs the AI to use each photo as an identity reference.
+              <div style={{ fontSize: 11, color: '#A6A29A', lineHeight: 1.45 }}>
+                Paste the image prompt into <strong style={{ color: '#F5A800' }}>ChatGPT Image</strong> and attach both photos — Character A first, then B.
               </div>
             </div>
           </div>
@@ -317,13 +311,13 @@ export default function App() {
         {/* SAFE MODE TIP */}
         {safeMode && (
           <div style={{ ...styles.refTip, borderColor: 'rgba(74,222,128,0.2)', background: 'rgba(74,222,128,0.04)' }}>
-            <div style={{ fontSize: 22 }}>🛡️</div>
+            <div style={{ fontSize: 18 }}>🛡️</div>
             <div>
-              <div style={{ fontSize: 12, fontWeight: 600, color: '#4ade80', marginBottom: 3 }}>
+              <div style={{ fontSize: 12, fontWeight: 600, color: '#4ade80', marginBottom: 2 }}>
                 Safe Mode active — no photos needed
               </div>
-              <div style={{ fontSize: 11, color: '#A6A29A', lineHeight: 1.6 }}>
-                The prompt describes each character by visual elements only — no names, no reference photos required. Just paste the image prompt into <strong style={{ color: '#4ade80' }}>ChatGPT Image</strong> and generate directly.
+              <div style={{ fontSize: 11, color: '#A6A29A', lineHeight: 1.45 }}>
+                Paste the image prompt into <strong style={{ color: '#4ade80' }}>ChatGPT Image</strong> and generate directly.
               </div>
             </div>
           </div>
@@ -446,26 +440,19 @@ const styles = {
     fontFamily: 'Inter, sans-serif', display: 'flex', flexDirection: 'column',
   },
   hero: {
-    padding: '40px 24px 32px',
-    background: 'linear-gradient(180deg, #0D0D10 0%, #09090B 100%)',
+    padding: '12px 20px 10px',
+    background: '#0D0D10',
     borderBottom: '1px solid rgba(245,244,240,0.09)',
   },
   heroInner:  { maxWidth: 680, margin: '0 auto', textAlign: 'center' },
-  heroTag: {
-    fontFamily: "'JetBrains Mono', ui-monospace, monospace", fontSize: '0.55rem',
-    letterSpacing: '0.3em', color: '#A6A29A', marginBottom: 14,
-  },
   heroTitle: {
-    fontFamily: "'Space Grotesk', Inter, sans-serif", fontSize: 'clamp(24px, 5vw, 40px)',
-    fontWeight: 700, lineHeight: 1.2, color: '#F5F4F0', marginBottom: 14,
+    fontFamily: "'Space Grotesk', Inter, sans-serif", fontSize: 'clamp(18px, 3vw, 22px)',
+    fontWeight: 700, lineHeight: 1.2, color: '#F5F4F0', margin: '0 0 6px',
   },
-  heroAccent: {
-    color: '#F5A800',
-  },
-  heroDesc: { fontSize: 14, color: '#A6A29A', lineHeight: 1.7, maxWidth: 480, margin: '0 auto' },
+  heroDesc: { fontSize: 13, color: '#A6A29A', lineHeight: 1.45, maxWidth: 520, margin: '0 auto' },
   builder: {
-    maxWidth: 780, margin: '0 auto', padding: '32px 24px 60px',
-    display: 'flex', flexDirection: 'column', gap: 28, width: '100%',
+    maxWidth: 780, margin: '0 auto', padding: '16px 20px 40px',
+    display: 'flex', flexDirection: 'column', gap: 20, width: '100%',
   },
   section:      { display: 'flex', flexDirection: 'column', gap: 12 },
   sectionLabel: {
@@ -487,7 +474,7 @@ const styles = {
   },
   scenCard: {
     flex: 1, padding: '16px 14px', borderRadius: 10, border: '1px solid',
-    cursor: 'pointer', textAlign: 'center', transition: 'all 0.18s',
+    cursor: 'pointer', textAlign: 'center', transition: 'border-color 0.15s, background 0.15s',
   },
   safeModeBox: {
     padding: '16px', borderRadius: 10, background: '#121216',
@@ -503,15 +490,15 @@ const styles = {
     border: '1px solid rgba(245,244,240,0.09)', background: 'rgba(245,168,0,0.04)',
   },
   refTip: {
-    display: 'flex', gap: 14, alignItems: 'flex-start', padding: '14px 16px',
+    display: 'flex', gap: 10, alignItems: 'flex-start', padding: '10px 12px',
     borderRadius: 10, background: 'rgba(245,168,0,0.05)', border: '1px solid rgba(245,168,0,0.20)',
   },
   generateBtn: {
     width: '100%', padding: '16px',
-    background: 'linear-gradient(135deg, #FFC233, #F5A800)',
+    background: '#F5A800',
     border: 'none', borderRadius: 10, color: '#09090B', fontSize: 15, fontWeight: 700,
     fontFamily: "'Space Grotesk', Inter, sans-serif", letterSpacing: '0.05em',
-    boxShadow: '0 10px 34px rgba(245,168,0,0.28)', transition: 'all 0.2s',
+    transition: 'opacity 0.15s',
     display: 'flex', alignItems: 'center', justifyContent: 'center',
   },
   validationHint: { fontSize: 11, color: '#A6A29A', textAlign: 'center', marginTop: -16 },
@@ -542,7 +529,7 @@ const styles = {
   },
   copyBtn: {
     padding: '5px 12px', borderRadius: 6, border: '1px solid',
-    cursor: 'pointer', fontSize: 10, fontWeight: 600, transition: 'all 0.15s',
+    cursor: 'pointer', fontSize: 10, fontWeight: 600, transition: 'background 0.15s, color 0.15s, border-color 0.15s',
   },
   copyAllBtn: {
     padding: '6px 14px', borderRadius: 6, background: 'rgba(245,168,0,0.10)',
@@ -566,7 +553,7 @@ const styles = {
   workflowStep:  { display: 'flex', gap: 12, alignItems: 'flex-start' },
   workflowNum: {
     width: 24, height: 24, borderRadius: '50%', flexShrink: 0,
-    background: 'linear-gradient(135deg, #FFC233, #F5A800)',
+    background: '#F5A800',
     display: 'flex', alignItems: 'center', justifyContent: 'center',
     fontSize: 11, fontWeight: 700, color: '#09090B',
   },
@@ -589,7 +576,7 @@ document.documentElement.style.background = '#09090B'
 document.body.style.background = '#09090B'
 document.body.style.margin = '0'
 document.body.style.padding = '0'
-document.body.style.overflowX = 'hidden'
+document.body.style.overflowX = 'clip'
 
 const root = document.getElementById('root')
 if (root) {
